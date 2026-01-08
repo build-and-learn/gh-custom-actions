@@ -1,82 +1,103 @@
 name: Deployment
+
 on:
   push:
     branches:
       - main
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - name: Get code
+      # Checkout repository source code
+      - name: Checkout code
         uses: actions/checkout@v3
+
+      # Restore cached dependencies or install them if cache is missing
+      # Centralized logic is handled by the composite action
       - name: Load & cache dependencies
-        id: cache
         uses: ./.github/actions/cached-deps
         with:
           path: node_modules
           key: deps-node-modules-${{ hashFiles('**/package-lock.json') }}
-      - name: Install dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: npm ci
+
+      # Run linter to enforce code quality and style
       - name: Lint code
         run: npm run lint
+
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Get code
+      # Checkout repository source code
+      - name: Checkout code
         uses: actions/checkout@v3
-      - name: Cache dependencies
-        id: cache
-        uses: actions/cache@v3
+
+      # Reuse the same composite action to ensure consistent dependency handling
+      - name: Load & cache dependencies
+        uses: ./.github/actions/cached-deps
         with:
           path: node_modules
           key: deps-node-modules-${{ hashFiles('**/package-lock.json') }}
-      - name: Install dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: npm ci
-      - name: Test code
+
+      # Execute automated test suite
+      - name: Run tests
         id: run-tests
         run: npm run test
+
+      # Upload test report only if the test step fails
       - name: Upload test report
         if: failure() && steps.run-tests.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: test-report
           path: test.json
+
   build:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - name: Get code
+      # Checkout repository source code
+      - name: Checkout code
         uses: actions/checkout@v3
-      - name: Cache dependencies
-        id: cache
-        uses: actions/cache@v3
+
+      # Load dependencies using the shared composite action
+      - name: Load & cache dependencies
+        uses: ./.github/actions/cached-deps
         with:
           path: node_modules
           key: deps-node-modules-${{ hashFiles('**/package-lock.json') }}
-      - name: Install dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: npm ci
+
+      # Build the production-ready website assets
       - name: Build website
         run: npm run build
-      - name: Upload artifacts
+
+      # Persist build output for downstream jobs (e.g., deployment)
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: dist-files
           path: dist
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Get code
+      # Checkout repository source code
+      - name: Checkout code
         uses: actions/checkout@v3
-      - name: Get build artifacts
+
+      # Download previously built artifacts
+      - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
           name: dist-files
           path: ./dist
-      - name: Output contents
-        run: ls
+
+      # Optional: Inspect downloaded contents for debugging or verification
+      - name: List deployment contents
+        run: ls -la ./dist
+
+      # Placeholder deployment step
+      # Replace with actual deployment logic (e.g., S3, Netlify, Kubernetes)
       - name: Deploy site
         run: echo "Deploying..."
