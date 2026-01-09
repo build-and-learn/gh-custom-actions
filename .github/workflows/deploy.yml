@@ -96,3 +96,11 @@ jobs:
       # Replace with actual deployment logic (e.g., S3, Netlify, Kubernetes)
       - name: Deploy site
         run: echo "Deploying..."
+
+  information:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+      - name: Run custom action
+        uses: ./.github/actions/deploy-s3-javascript
