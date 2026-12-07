@@ -45,7 +45,7 @@ jobs:
       # Upload test report only if the test step fails
       - name: Upload test report
         if: failure() && steps.run-tests.outcome == 'failure'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-report
           path: test.json
@@ -68,7 +68,7 @@ jobs:
 
       # Persist build output for downstream jobs (e.g., deployment)
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist-files
           path: dist
