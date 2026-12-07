@@ -11,7 +11,7 @@ jobs:
     steps:
       # Checkout repository source code
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       # Restore cached dependencies or install them if cache is missing
       # Centralized logic is handled by the composite action
@@ -31,7 +31,7 @@ jobs:
     steps:
       # Checkout repository source code
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       # Reuse the same composite action to ensure consistent dependency handling
       - name: Load & cache dependencies
@@ -56,7 +56,7 @@ jobs:
     steps:
       # Checkout repository source code
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       # Load dependencies using the shared composite action
       - name: Load & cache dependencies
@@ -79,7 +79,7 @@ jobs:
     steps:
       # Checkout repository source code
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       # Download previously built artifacts
       - name: Download build artifacts
@@ -101,6 +101,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
       - name: Run custom action
         uses: ./.github/actions/deploy-s3-javascript
